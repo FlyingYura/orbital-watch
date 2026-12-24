@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orbital Watch — Deep Space Command</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23ff6045' stroke-width='4'/%3E%3C/svg%3E">
+</head>
+<body>
+<main>
+<canvas aria-label="3D orbital model"></canvas>
+<div id="globe" hidden aria-hidden="true"></div>
+<div id="lens" hidden>
+<div class="lensBar">
+<button id="zoomOut" aria-label="Zoom out">−</button><span id="magnification">1×</span><button id="zoomIn" aria-label="Zoom in">+</button>
+<button id="fitImpact">Fit impact</button><button id="resetZoom">Globe</button>
+</div>
+<div id="scaleReadout"><span id="layer"></span><span id="zoneSize"></span></div>
+<div id="credits" hidden><a href="https://s2maps.eu/" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at/" target="_blank" rel="noopener">EOX IT Services GmbH</a><br>Contains modified Copernicus Sentinel data 2024 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></div>
+</div>
+<header>
+<button class="brand" data-go="0"><svg width="47" height="41" viewBox="0 0 52 44" fill="none" stroke="currentColor"><circle cx="26" cy="22" r="15.6" stroke-width="4"/><ellipse cx="26" cy="22" rx="28" ry="7" transform="rotate(-34 26 22)" stroke-width="2.4" stroke="var(--signal)"/><circle cx="46" cy="8" r="3" fill="var(--signal)" stroke="none"/></svg>ORBITAL WATCH</button>
+<nav><button data-go="0">Overview</button><button data-go="1">NEO Radar</button><button data-go="2">Solar Weather</button><button data-go="3">Impact Lab</button><button data-go="4">AI Commander</button></nav>
+<button class="outline launch">Launch console <span>↗</span></button>
+<button id="menu" aria-label="Toggle menu">☰</button>
+</header>
+<div id="target"><i></i><i></i><i></i><i></i><button data-go="1"><b id="tagName"></b><small id="tagDist"></small></button></div>
+<aside></aside>
+<section>
+<div class="kicker"><em></em> Deep Space Command</div>
+<h1>ORBITAL<br>WATCH</h1>
+<p>Pick a real NASA flyby. See how close it comes, then test a hypothetical impact anywhere on Earth.</p>
+<button class="primary" data-go="1">Choose an asteroid <span>↓</span></button>
+</section>
+<section>
+<div class="kicker">02 / Near-Earth Objects</div>
+<h2>NEO Radar</h2>
+<div class="row"><select id="objects" aria-label="Tracked object"></select><input type="date" id="date" title="Seven days from date"></div>
+<div class="grid" id="radar"></div>
+<small id="classification"></small>
+<button class="primary" id="simulate">Simulate impact <span>↗</span></button>
+</section>
+<section>
+<div class="kicker">03 / DONKI · Weekly events</div>
+<h2>Solar Weather</h2>
+<div class="grid" id="solar"></div>
+<p id="solarNote"></p>
+<small>Illustrative CME · direction and time compressed</small>
+</section>
+<section>
+<div class="kicker">04 / Earth systems</div>
+<div class="row tabs"><button id="lab">Impact Lab</button><button id="sat">Space Traffic</button></div>
+<div id="physics">
+<div id="labObject"></div>
+<div class="placeSearch">
+<input id="placeQuery" type="search" role="combobox" autocomplete="off" spellcheck="false" maxlength="160" aria-label="Search for an impact location" aria-expanded="false" aria-autocomplete="list" aria-controls="cityList" enterkeyhint="search" placeholder="Search a city or place…">
+<button id="findCity" type="button">Find ↗</button>
+</div>
+<div id="placeMatches" popover="manual">
+<div id="lookupStatus" role="status"></div>
+<div id="cityList" role="listbox" aria-label="Matching places"></div>
+<button id="onlineSearch" type="button">Search addresses & landmarks online ↗</button>
+<div class="credit">Cities · <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> &nbsp; Map · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+</div>
+<div class="row"><select id="place" aria-label="Impact location"><option>Black Sea</option><option>New York</option><option>Pacific</option><option>Kyiv</option><option>Custom point</option></select><select id="surface" aria-label="Impact surface"><option>Land</option><option>Water</option></select><button class="outline" id="run">Run impact ↻</button></div>
+<div class="row coords">
+<label>LAT <input aria-label="Latitude" id="lat" type="number" step="any" min="-90" max="90" required></label>
+<label>LON <input aria-label="Longitude" id="lon" type="number" step="any" min="-180" max="180" required></label>
+<button id="locate" title="Center selected coordinates">Center ⌖</button>
+</div>
+<div id="hint">Drag to rotate · click to place · scroll or pinch to zoom. Fit impact centers the shock zone.</div>
+<label>Diameter <output></output><input type="range" min="1" max="3000" step="any" value="120" id="diam"></label>
+<label>Velocity <output></output><input type="range" min="1" max="80" step="any" id="vel" value="18"></label>
+<label>Angle <output></output><input type="range" min="1" max="90" value="45" id="ang"></label>
+<div class="grid" id="results"></div><small id="notes"></small>
+<button class="reportLink" data-go="4">Read scenario report ↗</button>
+</div>
+<div hidden id="traffic"><div class="row"><select id="city" aria-label="Observer city"><option>Kyiv</option><option>New York</option><option>London</option><option>Tokyo</option></select><button id="refresh" class="outline">Refresh</button></div><p id="passes"></p><small>Sampled TLE · yellow stations / blue Starlink / orange debris. Passes above 10° may be in daylight or shadow.</small></div>
+</section>
+<section>
+<div class="kicker">05 / LangGraph network</div>
+<h2>AI Commander</h2>
+<div class="agents">Orbital Agent <b>↘</b> Space Weather Agent <b>→</b> Commander</div>
+<div id="brief" role="region" aria-label="Mission Commander response" tabindex="0" aria-live="polite"></div>
+<div class="row briefActions"><button id="expand" class="reportLink">Full report ↗</button><button class="reportLink" id="resetReport" hidden>Back to report</button><button id="command" class="outline" hidden></button></div>
+<form autocomplete="off"><textarea id="question" autocomplete="off" autocorrect="off" rows="3" required maxlength="500" placeholder="Ask about this asteroid, your impact simulation or solar activity…" aria-label="Question"></textarea><button type="button" id="mic" title="Voice input">◉</button><button aria-label="Send">↑</button></form>
+
+</section>
+<section>
+<div class="kicker">06 / Terminal access</div>
+<h2>Mission Control</h2>
+<p id="utc"></p><div id="sources"></div>
+<button class="primary launch">Launch console <span>↗</span></button>
+</section>
+<div id="playback"><button id="pause" aria-label="Pause or play orbits">Ⅱ</button><button id="speed">1×</button><button id="free" aria-label="Toggle free camera" title="Free camera">⛶</button></div>
+<footer>
+<div class="feed"><small><em></em><span id="status">NASA FEED</span></small><b id="clock"></b></div>
+<div><small>Tracked NEOs</small><b id="count">—</b><svg width="76" height="23" id="spark" viewBox="0 0 76 23"></svg></div>
+<div><small>Closest approach</small><b id="closest"></b> LD</div>
+<div><small>Solar flares</small><b id="flr"></b></div>
+<div><small>Geomagnetic Kp</small><b id="kp"></b><span id="bars"></span></div>
+<button data-go="1" id="scroll">Scroll to explore <span>↓</span></button>
+</footer>
+<div id="sandbox" hidden><button data-go="1">Radar</button><button data-go="2">Solar</button><button data-go="3">Impact</button><button id="trafficBtn">Traffic</button><button data-go="4">Chat</button><button id="exit">Exit ×</button></div>
+</main>
+<dialog id="reader" aria-labelledby="reportTitle">
+<button id="dismiss" aria-label="Close report">×</button>
+<h2 id="reportTitle">Mission report</h2>
+<article></article>
+</dialog>
+<script type="module" src="/app.js"></script>
+</body></html>

@@ -1,0 +1,19 @@
+name: orbital-watch
+services:
+  app:
+    build: .
+    image: orbital-watch:local
+    ports:
+      - "127.0.0.1:${ORBITAL_PORT:-5187}:8097"
+    environment:
+      NASA_KEY: "${NASA_KEY:-DEMO_KEY}"
+      TEXT_MODEL: "${TEXT_MODEL:-qwen2.5-7b-instruct}"
+      LMSTUDIO_URL: "${DOCKER_LMSTUDIO_URL:-http://host.docker.internal:1234/v1}"
+      GEOCODER_URL: "${GEOCODER_URL:-https://nominatim.openstreetmap.org/search}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - orbital-cache:/app/.cache
+    init: true
+volumes:
+  orbital-cache:

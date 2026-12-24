@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!vite.config.js
+!web/
+!web/*.html
+!web/*.js
+!web/*.css
+!web/snapshot.json
+!server.py
+!places.py
+!requirements.txt
